@@ -67,51 +67,7 @@ stars.forEach((star, index) => {
 one('.prev').addEventListener('click', () => recall(memory - 1))
 one('.next').addEventListener('click', () => recall(memory + 1))
 
-// Filtered surf, generated on this device only after an explicit click.
-const sound = one('#sound')
-let audio
-function makeShore() {
-  const context = new AudioContext()
-  const buffer = context.createBuffer(2, 8 * context.sampleRate, context.sampleRate)
-  for (let channel = 0; channel < 2; channel++) {
-    const samples = buffer.getChannelData(channel)
-    for (let j = 0; j < samples.length; j++) samples[j] = Math.random() * 2 - 1
-  }
-  for (const [rate, frequency, volume] of [[.135, 485, .23], [.081, 170, .35], [.177, 2050, .035]]) {
-    const waves = context.createBufferSource()
-    waves.buffer = buffer
-    waves.loop = true
-    const filter = context.createBiquadFilter()
-    filter.type = 'lowpass'
-    filter.frequency.value = frequency
-    filter.Q.value = .3
-    const gain = context.createGain()
-    gain.gain.value = volume
-    const cycle = context.createOscillator()
-    cycle.frequency.value = rate
-    const depth = context.createGain()
-    depth.gain.value = volume * .74
-    cycle.connect(depth).connect(gain.gain)
-    waves.connect(filter).connect(gain).connect(context.destination)
-    cycle.start()
-    waves.start(0, Math.random() * 6)
-  }
-  return context
-}
-if (!window.AudioContext) sound.hidden = true
-sound.addEventListener('click', async () => {
-  audio ??= makeShore()
-  const enable = sound.getAttribute('aria-pressed') === 'false'
-  if (enable) await audio.resume()
-  else await audio.suspend()
-  sound.setAttribute('aria-pressed', String(enable))
-  sound.setAttribute('aria-label', enable ? '暂停海浪声' : '播放海浪声')
-  one('#sound-state').textContent = enable ? '海浪声 · 开' : '海浪声'
-})
-
-const movie = one('#film')
 const versions = one('#versions')
-const player = movie.querySelector('video')
 // Add only approved, public GitHub Release assets. Never link draft installers.
 const releaseFiles = { x64: null, arm64: null }
 for (const [arch, file] of Object.entries(releaseFiles)) {
@@ -121,22 +77,12 @@ for (const [arch, file] of Object.entries(releaseFiles)) {
     encodeURIComponent(file.tag) + '/' + encodeURIComponent(file.name)
   link.textContent = '下载 ' + arch.toUpperCase() + ' 安装包'
   one('#' + arch).append(link)
-  one('.get span').textContent = '下载中心'
+  one('.availability').textContent = 'Windows 桌面版 · 查看已发布的安装包'
   one('.get use').setAttribute('href', '#download')
   one('#release-state').textContent = '请选择适合你电脑的版本。标有下载链接的版本已开放。'
 }
 all('[data-versions]').forEach(button => button.addEventListener('click', () => versions.showModal()))
-all('[data-film]').forEach(button => button.addEventListener('click', () => {
-  if (versions.open) versions.close()
-  audio?.suspend()
-  movie.showModal()
-  player.play().catch(() => { /* Native video controls remain available. */ })
-}))
-movie.addEventListener('close', () => {
-  player.pause()
-  if (sound.getAttribute('aria-pressed') === 'true') audio?.resume()
-})
-for (const dialog of [movie, versions]) dialog.addEventListener('click', event => {
+for (const dialog of [versions]) dialog.addEventListener('click', event => {
   if (event.target !== dialog) return
   const bounds = dialog.getBoundingClientRect()
   if (event.clientX < bounds.left || event.clientX > bounds.right ||

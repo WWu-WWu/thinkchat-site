@@ -1,6 +1,6 @@
 # ThinkChat
 
-ThinkChat 官网，包含产品介绍、交互示例和《海边的约定》短片。
+ThinkChat 官网，包含产品介绍、交互示例和桌面版下载入口。
 
 ## 本地预览
 
@@ -14,6 +14,6 @@ Vercel 从 GitHub 的 `main` 分支自动部署。主域名为 [thinkchat.site](
 
 ## 内容
 
-示例人物与聊天记录均为虚构。短片使用 ThinkChat 实机画面、预设的访谈回答和示例事件数据，原创配乐《潮汐》。片中星系图像署名 European Space Agency & NASA、ESA/Hubble & NASA、K. Noll、ESO/S. Brunier（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，裁切、调色及边缘处理）。
+示例人物与聊天记录均为虚构。
 
 此仓库仅包含官网内容。请勿提交应用源码、测试安装包、用户聊天记录或密钥。

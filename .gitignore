@@ -1,0 +1,10 @@
+.vercel/
+node_modules/
+.env*
+*.exe
+*.msi
+*.zip
+*.key
+*.pem
+.DS_Store
+Thumbs.db

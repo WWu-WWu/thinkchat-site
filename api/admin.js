@@ -2,6 +2,10 @@ import { cookie, correct, excessive, valid, local } from '../lib/auth.js'
 import { address, selectVisits } from '../lib/visits.js'
 import { offlineCountry } from '../lib/lookup.js'
 import { getVisits,isPaused,setPause } from '../lib/storage.js'
+import {readFileSync} from 'node:fs'
+
+const chapters=JSON.parse(readFileSync('guide.json','utf8'))
+const lessons=Object.fromEntries(chapters.flatMap(ch=>ch.topics.map((t,i)=>[ch.id+'/'+(i+1),ch.title+' · '+t.title])))
 
 export default async function admin(req,res) {
   res.setHeader('Cache-Control','private, no-store')
@@ -37,9 +41,10 @@ export default async function admin(req,res) {
       await setPause(data.paused)
       return ok({paused:await isPaused()})
     }
-    if(data.action==='list') {
-      const [paused,rows]=await Promise.all([isPaused(),getVisits()])
-      return ok({paused,...selectVisits(rows,data,offlineCountry)})
+    if(data.action==='list'||data.action==='snapshot') {
+      const [paused,{rows,warning,pending}]=await Promise.all([isPaused(),getVisits()])
+      return ok({paused,warning,pending,...selectVisits(rows,data,offlineCountry),
+        lessons:data.action==='snapshot'?lessons:undefined})
     }
     return deny(400,'未知操作。')
   } catch {

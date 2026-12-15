@@ -10,7 +10,9 @@
   <title>网站管理 · ThinkChat</title>
   <link rel="icon" href="/assets/thinkchat.png">
   <link rel="stylesheet" href="/panel.css">
-  <script defer src="/panel.js"></script>
+  <link rel="stylesheet" href="/trend.css">
+  <script defer src="/trend.js"></script>
+  <script type="module" src="/panel.js"></script>
 </head>
 <body>
   <header>
@@ -20,6 +22,7 @@
         ThinkChat
       </div>
       <span class="section-name">网站管理</span>
+      <a class="skipto" href="#records-title" id="jump" hidden>访问明细 ↓</a>
       <button type="button" id="logout" class="text-button" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>
         退出登录
@@ -73,78 +76,104 @@
       </div>
       <p id="notice" role="alert"></p>
 
-      <section class="summary" aria-labelledby="summary-title">
-        <h2 id="summary-title">近 7 日访问</h2>
-        <dl>
-          <div><dt>总请求</dt><dd id="all"></dd></div>
-          <div><dt>独立 IP</dt><dd id="unique"></dd></div>
-          <div><dt class="human">疑似真人</dt><dd id="human"></dd></div>
-          <div><dt class="bot">疑似爬虫</dt><dd id="bot"></dd></div>
-          <div><dt class="unknown">未确定</dt><dd id="unknown"></dd></div>
-        </dl>
-        <p>按请求计数，同一 IP 可以发起多次请求。分类仅供参考，无法确认访客身份或识别所有爬虫。</p>
+      <div class="controls">
+        <div id="ranges" role="group" aria-label="统计时段">
+          <button type="button" data-range="1h">近 1 小时</button>
+          <button type="button" data-range="24h">近 24 小时</button>
+          <button type="button" data-range="7d" aria-pressed="true">近 7 天</button>
+        </div>
+        <label class="public"><input id="public" type="checkbox">排除 /panel</label>
+        <span id="scope"></span>
+      </div>
+      <form id="filters" autocomplete="off" role="search" aria-label="筛选访问记录">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="ip" type="search" aria-label="搜索 IP 地址" placeholder="搜索 IP 地址" spellcheck="false" autocapitalize="off" maxlength="45">
+        </label>
+        <select id="country" aria-label="国家或地区"><option value="">全部国家 / 地区</option></select>
+        <select id="kind" aria-label="访问分类"><option value="">全部分类</option><option value="human">疑似真人</option><option value="bot">疑似爬虫</option><option value="unknown">未确定</option></select>
+        <select id="path" aria-label="访问页面"><option value="">全部页面</option><option value="/">首页</option><option value="/demo">实机教程</option><option value="/privacy">隐私说明</option><option value="/panel">管理后台</option></select>
+        <button type="submit" class="primary">筛选</button>
+        <button type="button" class="text-button" id="clear">重置</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <section class="overview" aria-label="筛选范围内的访问概览">
+        <div class="metrics">
+          <div><span>页面请求</span><strong id="all">—</strong></div>
+          <div><span>独立 IP</span><strong id="unique">—</strong></div>
+          <div><span>近 5 分钟 IP</span><strong id="recent">—</strong></div>
+          <div><span class="human">疑似真人</span><strong id="human">—</strong></div>
+          <div><span class="bot">疑似爬虫</span><strong id="bot">—</strong></div>
+          <div><span class="unknown">未确定</span><strong id="unknown">—</strong></div>
+        </div>
+        <div class="visuals">
+          <section class="plot">
+            <div class="line"><h2>访问趋势</h2><span id="interval"></span></div>
+            <div id="trend"></div>
+            <div class="line chart-foot">
+              <div class="legend"><span class="human">疑似真人</span><span class="bot">疑似爬虫</span><span class="unknown">未确定</span></div>
+              <a href="#records-title" id="bucket-link">点柱形查看时段明细 ↓</a>
+            </div>
+          </section>
+          <section class="product">
+            <h2>产品关注度</h2>
+            <div id="events"></div>
+            <p>每次页面加载最多计一次。打开下载中心不代表安装成功。教程在首次离开或隐藏页面时上报。</p>
+          </section>
+        </div>
       </section>
-
+      <section class="distribution" aria-label="来源和使用分布">
+        <div class="section-row">
+          <h2>流量分布</h2><span id="country-total"></span>
+          <span class="hint">点击排行筛选全部视图</span>
+        </div>
+        <div class="leaders">
+          <section id="audience"></section>
+          <section id="pages"></section>
+          <section id="clients"></section>
+        </div>
+      </section>
       <section class="records" aria-labelledby="records-title">
         <div class="records-head">
-          <h2 id="records-title">访问记录</h2>
-          <button id="reveal" class="text-button" type="button" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/>
-              <path id="slash" d="M3 3l18 18"/>
-            </svg>
-            <span id="reveal-label">显示完整 IP</span>
-          </button>
+          <h2 id="records-title" tabindex="-1">访问明细</h2>
+          <span id="count" role="status"></span>
+          <div class="actions">
+            <button id="reveal" class="text-button" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q22 12 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/><path id="slash" d="M3 3l18 18"/></svg>
+              <span id="reveal-label">显示完整 IP</span>
+            </button>
+            <button id="export" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出 CSV</button>
+          </div>
         </div>
-        <p class="country-note">国家/地区根据网络出口 IP 推测，使用代理或 VPN 可能影响结果。</p>
-        <form id="filters" method="post" autocomplete="off" role="search" aria-label="筛选访问记录">
-          <label class="search">
-            <span class="sr-only">IP 地址</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input id="ip" type="search" placeholder="搜索 IP 地址" spellcheck="false" autocapitalize="off" maxlength="64">
-          </label>
-          <select id="country" aria-label="国家/地区">
-            <option value="">全部国家/地区</option>
-          </select>
-          <select id="kind" aria-label="访客分类">
-            <option value="">全部分类</option>
-            <option value="human">疑似真人</option>
-            <option value="bot">疑似爬虫</option>
-            <option value="unknown">未确定</option>
-          </select>
-          <select id="path" aria-label="访问路径">
-            <option value="">全部路径</option>
-            <option value="/">首页 /</option>
-            <option value="/demo">演示 /demo</option>
-            <option value="/privacy">隐私 /privacy</option>
-            <option value="/panel">管理 /panel</option>
-          </select>
-          <button type="submit" class="primary">筛选</button>
-          <button type="button" id="clear" class="text-button">重置</button>
-        </form>
+        <div id="zoom-row" hidden><span id="zoom-label"></span><button id="zoom-clear" class="text-button">查看整个时段</button></div>
+        <p class="hint">点击 IP 查看同一出口的请求顺序。时间按本机显示，分类和国家仅供参考。多人可能共用一个 IP。</p>
         <div class="log">
-          <table aria-label="近 7 日访问记录">
-            <thead>
-              <tr>
-                <th scope="col">本地时间</th><th scope="col">IP 地址</th><th scope="col">国家/地区</th>
-                <th scope="col">分类</th><th scope="col">浏览器或爬虫</th>
-                <th scope="col">路径</th><th scope="col">判断依据</th>
-              </tr>
-            </thead>
+          <table aria-label="访问明细">
+            <thead><tr><th>本地时间</th><th>IP 地址</th><th>国家 / 地区</th><th>分类</th><th>页面与操作</th><th>来源网站</th><th>客户端</th><th>详情</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
           <p id="empty" hidden></p>
         </div>
         <nav aria-label="记录分页">
-          <span id="count" role="status"></span>
-          <button id="prev" type="button" disabled>上一页</button>
-          <span id="pages"></span>
-          <button id="next" type="button" disabled>下一页</button>
+          <button id="prev" type="button">上一页</button>
+          <span id="page-num"></span>
+          <button id="next" type="button">下一页</button>
         </nav>
       </section>
+      <details class="method">
+        <summary>统计范围与判断方法</summary>
+        <p>仅统计近 7 天已记录的页面 GET 请求，包含访问管理页及暂停时的请求。翻页不影响统计。近 5 分钟 IP 是这段时间内发起过请求的不同 IP 数，无法据此确定当前在线人数。</p>
+        <p>疑似真人基于常见浏览器和页面导航标记，疑似爬虫基于爬虫或自动化工具自报标识。伪装、共享网络及代理均会影响判断。IP 归属地是网络出口的估计位置。</p>
+        <p>旧记录中缺少的来源、设备、系统和语言显示为“未采集”。新来源只保留常见公开域名，缺失或无法识别时计入“直接或未提供”。</p>
+        <p>产品关注度只统计启用交互记录后正常返回的首页或教程页，插件拦截、脚本禁用及关闭过快都可能造成漏报。同一页面内重复查看同一节教程只计一次。</p>
+      </details>
     </section>
   </main>
 
+  <dialog id="details" aria-labelledby="detail-title">
+    <div class="line"><h2 id="detail-title">请求详情</h2><button id="close-detail" class="text-button" aria-label="关闭">关闭 ×</button></div>
+    <div id="detail-body"></div>
+  </dialog>
   <dialog id="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-info">
     <h2 id="confirm-title"></h2>
     <p id="confirm-info"></p>

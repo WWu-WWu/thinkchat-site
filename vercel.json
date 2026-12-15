@@ -27,8 +27,11 @@
   "outputDirectory": "public",
   "buildCommand": "npm run build",
   "functions": {
+    "api/interest.js": {
+      "includeFiles": "guide.json"
+    },
     "api/admin.js": {
-      "includeFiles": "data/server-country.mmdb"
+      "includeFiles": "{data/server-country.mmdb,guide.json}"
     },
     "api/site.js": {
       "includeFiles": "{*.html,guide.json,assets/ui/**,assets/loops/**}"

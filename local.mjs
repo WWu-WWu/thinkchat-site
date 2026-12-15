@@ -8,16 +8,20 @@ process.env.PANEL_KEY_HASH=createHash('sha256').update(key).digest('hex')
 await import('./build.mjs')
 const site=(await import('./api/site.js')).default
 const admin=(await import('./api/admin.js')).default
+const interest=(await import('./api/interest.js')).default
 const config=JSON.parse(fs.readFileSync('vercel.json','utf8'))
 const port=Number(process.env.PORT || 4173)
 http.createServer(async(req,res)=>{
   for(const {key,value} of config.headers[0].headers)res.setHeader(key,value)
   const {pathname}=new URL(req.url,'http://localhost')
-  if(pathname==='/api/admin') {
+  if(pathname==='/api/admin'||pathname==='/api/interest') {
     let str=''
-    for await (const chunk of req)str+=chunk
+    for await (const chunk of req) {
+      str+=chunk
+      if(Buffer.byteLength(str)>2048)return res.writeHead(413).end()
+    }
     req.body=str
-    return admin(req,res)
+    return pathname==='/api/admin'?admin(req,res):interest(req,res)
   }
   const path=pathname.replace(/\/$/,'')
   if(['','/demo','/panel','/privacy'].includes(path)) {

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040918">
+  <meta name="description" content="ThinkChat 是一款 Windows 聊天记录分析工具。向 AI 提问，回看引用原文，查看聊天图表，在 3D 星图里重温你们的故事。">
+  <meta property="og:title" content="ThinkChat · 把聊天记录变成记忆星图">
+  <meta property="og:description" content="从一句原话，到一段共同的回忆。体验聊天访谈、聊天图表和 3D 星图。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://thinkchat.site/assets/film-cover.jpg">
+  <title>ThinkChat · 把聊天记录变成记忆星图</title>
+  <link rel="icon" href="assets/thinkchat.png">
+  <link rel="preload" href="assets/night.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="features.css">
+  <script src="site.js" defer></script>
+  <script src="features.js" defer></script>
+</head>
+<body>
+  <svg class="icon-set" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="stars" viewBox="0 0 24 24"><path d="M10 4c1.2 6.5 2.5 8 8.5 9.2C12.5 14.4 11 16 10 22c-1.2-6-2.6-7.6-8.4-8.8C7.4 12 8.8 10.5 10 4Z" fill="currentColor" stroke-width="1"/><path d="M19 2v6m3-3h-6M4 3v3M2.5 4.5h3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 3h9v8H2zm11 0h9v8h-9zM2 13h9v8H2zm11 0h9v8h-9z"/></symbol>
+    <symbol id="cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></symbol>
+  </svg>
+  <a class="skip" href="#features">跳到功能体验</a>
+  <header class="mast">
+    <div class="wrap mast-in">
+      <a class="brand" href="#home" aria-label="ThinkChat 首页"><img src="assets/thinkchat.png" alt="" width="42" height="42">ThinkChat</a>
+      <nav id="navigation" aria-label="主导航">
+        <a href="#home" aria-current="location">首页</a>
+        <a href="#features">功能体验</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <div class="mast-actions">
+        <button class="get" data-versions><svg class="ico"><use href="#download"/></svg>下载中心</button>
+        <button id="nav-toggle" aria-label="展开导航" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="home" class="hero" aria-labelledby="hero-title">
+      <div class="seascape"></div>
+      <canvas id="glints" aria-hidden="true"></canvas>
+      <div class="wrap story">
+        <div class="intro">
+          <h1 id="hero-title">把聊天记录，<br>变成记忆星图。</h1>
+          <p>ThinkChat 是一款 AI 聊天记录分析工具。<br>从微信、QQ 的日常对话中，找回那些重要的时刻。</p>
+          <div class="hero-actions">
+            <a class="primary" href="#features"><svg class="ico"><use href="#stars"/></svg>探索功能</a>
+            <button class="watch" data-film><svg class="ico" viewBox="0 0 24 24"><path d="M6 4.8a1 1 0 0 1 1.53-.85l12 7.2a1 1 0 0 1 0 1.7l-12 7.2A1 1 0 0 1 6 19.2Z" fill="currentColor" stroke="none"/></svg>观看短片<span>01:00</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="memories" role="group" aria-label="点选星星，重温海边的约定">
+        <svg class="path" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="30,300 200,150 395,206 585,60 710,180 910,112"/>
+          <path d="M395 206 496 348 710 180"/>
+          <g><circle cx="30" cy="300" r="4"/><circle cx="395" cy="206" r="4"/><circle cx="585" cy="60" r="5"/><circle cx="496" cy="348" r="3"/></g>
+        </svg>
+        <button class="star" style="--x:20%;--y:37.5%" aria-pressed="true" aria-label="6 月 14 日，去看日出的约定">
+          <span class="gleam"></span>
+          <span class="note"><time datetime="2026-06-14T21:16">06.14　21:16</time><span>等你忙完，我们去海边看日出吧。</span></span>
+        </button>
+        <button class="star" style="--x:71%;--y:45%" aria-pressed="false" aria-label="7 月 10 日，买好车票">
+          <span class="gleam"></span>
+          <span class="note"><time datetime="2026-07-10T19:15">07.10　19:15</time><span>去海边的车票买好啦！</span></span>
+        </button>
+        <button class="star" style="--x:91%;--y:28%" aria-pressed="false" aria-label="7 月 18 日，看见日出">
+          <span class="gleam"></span>
+          <span class="note"><time datetime="2026-07-18T05:08">07.18　05:08</time><span>还好我们没错过。</span></span>
+        </button>
+      </div>
+      <div class="wrap shore">
+        <button id="sound" aria-pressed="false" aria-label="播放海浪声">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span id="sound-state">海浪声</span>
+        </button>
+        <a class="down" href="#features" aria-label="向下浏览功能体验"><svg class="ico" viewBox="0 0 24 24"><path d="m5 8 7 7 7-7"/></svg></a>
+        <div class="story-controls">
+          <button class="prev" aria-label="上一段回忆"><svg class="ico"><use href="#arrow"/></svg></button>
+          <span aria-live="polite"><b id="current">01</b><i></i>03</span>
+          <button class="next" aria-label="下一段回忆"><svg class="ico"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+<section class="feature-section" id="features" aria-labelledby="feature-title">
+  <div class="feature-inner">
+    <div class="feature-intro">
+      <p class="feature-kicker">功能体验</p>
+      <h2 class="feature-heading" id="feature-title">731 条消息，一场日出</h2>
+      <div class="feature-tabs" role="tablist" aria-label="切换功能体验" aria-orientation="vertical">
+        <button class="feature-tab" type="button" id="feature-ask-tab" role="tab" aria-selected="true" aria-controls="feature-ask">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18H6l-3.5 3v-7M3 10V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4v2M8 8h6M8 12h2M17 11q.7 4.3 5 5-4.3.7-5 5-.7-4.3-5-5 4.3-.7 5-5Z"/></svg>
+          <span>聊天访谈<small class="feature-desc">直接提问，点开引用核对当时的原话。</small></span>
+        </button>
+        <button class="feature-tab" type="button" id="feature-plot-tab" role="tab" aria-selected="false" aria-controls="feature-plot" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v15a2 2 0 0 0 2 2h15M9 15V9m5 6V4m5 11v-4"/></svg>
+          <span>聊天图表<small class="feature-desc">选一天，看看你们那天聊了些什么。</small></span>
+        </button>
+        <button class="feature-tab" type="button" id="feature-sky-tab" role="tab" aria-selected="false" aria-controls="feature-sky" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M5 12C-5 23 9 18 15 14S25 4 17 7"/></svg>
+          <span>3D 星图<small class="feature-desc">沿着星球之间的连线，重温约定的始末。</small></span>
+        </button>
+      </div>
+    </div>
+    <div class="feature-demo">
+      <div class="feature-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20M6 20h12M6 16a6 6 0 0 1 12 0M12 3v3M3 7l2 2m14 0 2-2"/></svg>
+        海边的约定<span class="feature-note">虚构示例</span>
+      </div>
+      <div class="feature-pane" id="feature-ask" role="tabpanel" aria-labelledby="feature-ask-tab">
+        <div class="feature-chat" aria-live="polite" aria-atomic="true">
+          <p class="feature-question">最早是谁提议去海边看日出的？</p>
+          <div class="feature-answer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5q1 8 8 9-7 1-8 8-1-7-8-8 7-1 8-9ZM19 2v6m-3-3h6"/></svg>
+            <p class="feature-reply">阿澈先提的。6 月 14 日晚上，你们约好等你交完毕业设计，就一起去海边看日出。</p>
+          </div>
+          <div class="feature-source" id="feature-source" hidden></div>
+        </div>
+        <div class="feature-actions">
+          <button type="button" class="feature-cite" aria-expanded="false" aria-controls="feature-source">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6H6a3 3 0 0 0-3 3v9h7v-7H3M22 6h-3a3 3 0 0 0-3 3v9h7v-7h-7"/></svg>
+            <span>查看原话</span>
+          </button>
+          <button type="button" class="feature-next">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L3 10m0-5v5h5M4 13a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg>
+            换个问题
+          </button>
+        </div>
+      </div>
+      <div class="feature-pane" id="feature-plot" role="tabpanel" aria-labelledby="feature-plot-tab" hidden>
+        <p class="feature-help">选择日期，回看当天的聊天</p>
+        <div class="feature-bars" role="group" aria-label="7 月 4 日至 12 日每天的消息条数"></div>
+        <div class="feature-detail" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <div class="feature-pane" id="feature-sky" role="tabpanel" aria-labelledby="feature-sky-tab" hidden>
+        <p class="feature-help">选择星球，回到那一刻</p>
+        <div class="feature-orbit" role="group" aria-label="海边的约定，三个故事节点">
+          <svg class="feature-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-8 49Q1 69 16 56T50 25T84 46T109 29" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <button type="button" class="feature-planet" aria-pressed="true">约定</button>
+          <button type="button" class="feature-planet" aria-pressed="false">订票</button>
+          <button type="button" class="feature-planet" aria-pressed="false">日出</button>
+        </div>
+        <div class="feature-detail" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <section id="faq" class="wrap faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">常见问题</h2>
+      <div class="answers">
+        <details>
+          <summary>可以导入哪些聊天记录？</summary>
+          <p>你可以从电脑微信选择联系人，也可以导入已导出的 QQ 聊天资料或符合格式要求的 JSON 文件。整理多人讨论时，还可以把群聊和私聊放进同一个项目里进行联合访谈。</p>
+        </details>
+        <details>
+          <summary>聊天记录会上传到云端吗？</summary>
+          <p>官网演示只使用虚构数据，无需上传文件。桌面版支持在本机整理聊天记录和使用本地模型。如果你选择云端 AI 服务，相关对话片段和提问会发给你配置的服务商。请在使用前确认授权和隐私设置。</p>
+        </details>
+        <details>
+          <summary>没有 API Key 可以使用吗？</summary>
+          <p>查看聊天趋势、时段分布和词云无需配置 AI 服务。聊天访谈等生成功能需要接入模型，你可以使用本地模型，或按照软件内的教程配置第三方服务。云端服务商可能单独计费。</p>
+        </details>
+        <details>
+          <summary>怎么判断电脑适合哪个版本？</summary>
+          <p>在 Windows 的「设置 → 系统 → 系统信息」中查看「系统类型」。基于 x64 的处理器选 Windows x64。基于 ARM 的处理器需使用 Windows 11 ARM64 兼容版。<button data-versions>查看版本详情</button></p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="#home"><img src="assets/thinkchat.png" width="32" height="32" alt="">ThinkChat</a>
+      <span>© 2026 ThinkChat</span>
+      <a class="to-top" href="#home">回到顶部<svg class="ico"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="versions" aria-labelledby="version-title">
+    <form method="dialog"><button class="close" aria-label="关闭下载中心"><svg class="ico"><use href="#cross"/></svg></button></form>
+    <h2 id="version-title">下载 ThinkChat</h2>
+    <p>1.01 版正在内测，暂未开放公开下载。</p>
+    <div class="versions-list">
+      <div><svg class="ico"><use href="#windows"/></svg><div><h3>Windows x64</h3><p>适用于 Intel 和 AMD 的 x64 处理器</p></div></div>
+      <div><svg class="ico"><use href="#cpu"/></svg><div><h3>Windows 11 ARM64 兼容版</h3><p>需要 x64 模拟和 .NET Framework 4.8.1，尚未完成 ARM 实机验证。</p></div></div>
+    </div>
+    <button class="primary" data-film>先看一分钟短片</button>
+  </dialog>
+  <dialog id="film" aria-label="ThinkChat 产品短片《海边的约定》">
+    <form method="dialog"><button class="close" aria-label="关闭短片"><svg class="ico"><use href="#cross"/></svg></button></form>
+    <video preload="none" playsinline controls poster="assets/film-cover.jpg">
+      <source src="assets/thinkchat.mp4" type="video/mp4">
+      <track kind="captions" label="简体中文" srclang="zh" src="assets/thinkchat.vtt">
+    </video>
+    <p>《海边的约定》<span>实机演示使用虚构聊天与示例回答</span></p>
+  </dialog>
+</body>
+</html>

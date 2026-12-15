@@ -1,0 +1,7 @@
+README.md
+.env*
+*.exe
+*.zip
+*.key
+*.pem
+*.msi

@@ -22,6 +22,12 @@ GitHub main 分支触发 Vercel 自动构建。Cloudflare 管理 DNS。网站使
 
 访问记录限成功写入的页面 GET 请求，不含静态资源和管理 API。服务端根据请求头推测访问类型，浏览器导航不等于真人身份认证。记录采用 AES-256-GCM 加密，每次写入设置 7 天的过期时间。留意 Vercel 的存储读写配额，写入或读取失败会影响统计。无法检查暂停状态时，公开页面默认暂停。
 
+## 访问来源
+
+新记录优先采用 Vercel 的 [x-vercel-ip-country](https://vercel.com/docs/headers/request-headers#x-vercel-ip-country)。管理员查看记录时，缺失国家代码的 IP 在服务器上离线查询，不改写历史记录或延长保留时间。筛选使用两位国家代码，ZZ 表示未知。国家或地区仅是网络出口的估计位置。
+
+离线数据来自 [sapics/ip-location-db 的 server-country](https://github.com/sapics/ip-location-db#country)，遵循 [PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/)。仓库中的 data/server-country.mmdb 是 2026-12-14 的快照。更新时从[上游发行页](https://github.com/sapics/ip-location-db/releases/download/latest/server-country.mmdb) 替换该文件，核对来源和日期后运行测试。
+
 ## 内容维护
 
 实机截图使用示例故事与虚构资料。不同版本的界面可能略有差异。教程放在 guide.json，按章节与小节排序，每节配图引用 assets/ui 下的 WebP 文件。首页使用原始截图制作的无声动图。图片署名详见 privacy.html。

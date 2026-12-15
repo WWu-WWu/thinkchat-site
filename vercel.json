@@ -27,6 +27,9 @@
   "outputDirectory": "public",
   "buildCommand": "npm run build",
   "functions": {
+    "api/admin.js": {
+      "includeFiles": "data/server-country.mmdb"
+    },
     "api/site.js": {
       "includeFiles": "{*.html,guide.json,assets/ui/**,assets/loops/**}"
     }

@@ -1,5 +1,6 @@
 import { cookie, correct, excessive, valid, local } from '../lib/auth.js'
 import { address, selectVisits } from '../lib/visits.js'
+import { offlineCountry } from '../lib/lookup.js'
 import { getVisits,isPaused,setPause } from '../lib/storage.js'
 
 export default async function admin(req,res) {
@@ -38,7 +39,7 @@ export default async function admin(req,res) {
     }
     if(data.action==='list') {
       const [paused,rows]=await Promise.all([isPaused(),getVisits()])
-      return ok({paused,...selectVisits(rows,data)})
+      return ok({paused,...selectVisits(rows,data,offlineCountry)})
     }
     return deny(400,'未知操作。')
   } catch {

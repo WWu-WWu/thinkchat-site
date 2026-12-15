@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@vercel/blob": "2.9.0",
-    "@vercel/functions": "4.0.1"
+    "@vercel/functions": "4.0.1",
+    "mmdb-lib": "3.0.5"
   }
 }

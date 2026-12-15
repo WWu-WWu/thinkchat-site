@@ -7,7 +7,7 @@ const time = new Intl.DateTimeFormat('zh-CN', {
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
 });
 const date = new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit' });
-const emptyQuery = () => ({ page: 1, ip: '', kind: '', path: '', reveal: false });
+const emptyQuery = () => ({ page: 1, ip: '', country: '', kind: '', path: '', reveal: false });
 
 let query = emptyQuery();
 let paused = null;
@@ -48,6 +48,7 @@ function setControls() {
     control.disabled = busy;
   }
   el('change').disabled = busy || paused === null;
+  el('country').disabled = busy || el('country').length === 1;
   el('prev').disabled = busy || query.page <= 1;
   el('next').disabled = busy || query.page >= totalPages;
   el('panel').setAttribute('aria-busy', String(busy));
@@ -86,6 +87,7 @@ function showLogin(message = '') {
   el('gate').hidden = false;
   el('login').reset();
   el('filters').reset();
+  el('country').length = 1;
   el('login-error').textContent = message;
   el('notice').textContent = '';
   el('updated').textContent = '';
@@ -110,6 +112,7 @@ function recordRow(record) {
   const stamp = cell(row, '本地时间', valid ? date.format(at) + ' ' + time.format(at) : '—');
   stamp.className = 'stamp';
   cell(row, 'IP 地址', record.ip).className = 'address';
+  cell(row, '国家/地区', record.country || '未知');
   const kind = Object.hasOwn(kinds, record.kind) ? record.kind : 'unknown';
   const marker = document.createElement('span');
   marker.className = kind;
@@ -119,6 +122,28 @@ function recordRow(record) {
   cell(row, '路径', record.path);
   cell(row, '判断依据', record.reason);
   return row;
+}
+
+function updateCountries(countries) {
+  const select = el('country');
+  const selected = select.selectedOptions[0];
+  select.length = 1;
+  if (Array.isArray(countries)) {
+    for (const { code, name, count } of countries) {
+      const option = new Option(name + '（' + numbers.format(count) + '）', code);
+      option.dataset.name = name;
+      select.add(option);
+    }
+  }
+  // Keep a pending filter selectable even if its last request aged out.
+  if (selected?.value) {
+    select.value = selected.value;
+    if (!select.value) {
+      selected.textContent = selected.dataset.name + '（0）';
+      select.add(selected);
+      select.value = selected.value;
+    }
+  }
 }
 
 async function load(request) {
@@ -140,9 +165,10 @@ async function load(request) {
   totalPages = pages;
   setState(result.paused);
   updateMask();
+  updateCountries(result.countries);
   el('rows').replaceChildren(...rows);
   el('empty').hidden = rows.length > 0;
-  el('empty').textContent = query.ip || query.path || query.kind
+  el('empty').textContent = query.ip || query.country || query.path || query.kind
     ? '没有匹配的记录，试试其他条件或重置筛选。'
     : '近 7 日还没有访问记录。';
   el('count').textContent = '共 ' + numbers.format(total) + ' 条';
@@ -235,7 +261,7 @@ el('filters').addEventListener('submit', event => {
   event.preventDefault();
   run('list', () => load({
     page: 1, reveal: query.reveal,
-    ip: el('ip').value.trim(), kind: el('kind').value, path: el('path').value
+    ip: el('ip').value.trim(), country: el('country').value, kind: el('kind').value, path: el('path').value
   }));
 });
 el('clear').addEventListener('click', () => {

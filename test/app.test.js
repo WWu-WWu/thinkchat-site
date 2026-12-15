@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {randomBytes,createHash} from 'node:crypto'
 import fs from 'node:fs'
 import {visit,seal,unseal,selectVisits} from '../lib/visits.js'
+import {offlineCountry} from '../lib/lookup.js'
 
 process.env.TC_LOCAL='1'
 delete process.env.VERCEL
@@ -50,6 +51,41 @@ test('retention, filter, masks and pages',()=>{
   assert.equal(r.records[0].ip,'192.0.*.*')
   assert.equal(selectVisits(data,{ip:'2001'}).records[0].ip,'2001:db8:…')
 })
+test('Vercel country header is used only in deployment, verified and encrypted',()=>{
+  const headers={'x-vercel-forwarded-for':'192.0.2.8','x-vercel-ip-country':'jp','cf-ipcountry':'DE'}
+  assert.equal(visit({socket,headers},'/').countryCode,'')
+  process.env.VERCEL='1'
+  try {
+    const record=visit({socket,headers},'/')
+    assert.equal(record.countryCode,'JP')
+    const stored=unseal(seal(record,secret),secret)
+    assert.equal(selectVisits([stored],{},()=>assert.fail()).records[0].country,'日本')
+    for(const value of ['ZZ','XX','T1','CN,US',undefined,['US'],'<script>']){
+      headers['x-vercel-ip-country']=value
+      assert.equal(visit({socket,headers},'/').countryCode,'')
+    }
+  } finally {delete process.env.VERCEL}
+})
+test('country lookup enriches old visits without altering the original or showing full IPs',()=>{
+  const base={at:new Date().toISOString(),path:'/demo',kind:'human',agent:'Chrome'}
+  const rows=[{...base,ip:'8.8.8.8'},{...base,ip:'2001:4860:4860::8888'},
+    {...base,ip:'192.0.2.1',countryCode:'CN',kind:'bot'},
+    {...base,ip:'192.0.2.2'},{...base,ip:'10.0.0.1',at:new Date(0).toISOString()}]
+  const list=query=>selectVisits(rows,query,offlineCountry)
+  const result=list({country:'US'})
+  assert.equal(result.total,2)
+  assert.equal(result.stats.all,4)
+  assert.equal(result.countries.length,3)
+  assert.deepEqual(result.countries[0],{code:'US',name:'美国',count:2})
+  assert.ok(result.records.every(r=>r.country==='美国'&&r.countryCode==='US'))
+  assert.equal(result.records[0].ip,'8.8.*.*')
+  assert.equal(list({country:'US',reveal:true,ip:'2001:'}).records[0].ip,rows[1].ip)
+  assert.equal(list({country:'CN',kind:'bot'}).records[0].country,'中国')
+  assert.equal(list({country:'CN',kind:'human'}).total,0)
+  assert.equal(list({country:'ZZ'}).records[0].country,'未知')
+  assert.equal(list({country:'ZZ'}).records[0].countryCode,'')
+  assert.equal(rows[0].countryCode,undefined)
+})
 test('local admin, privacy and maintenance controls',async()=>{
   assert.equal((await view('home')).statusCode,200)
   assert.equal((await request({action:'list',reveal:true})).status,401)
@@ -60,6 +96,7 @@ test('local admin, privacy and maintenance controls',async()=>{
   assert.equal((await request({action:'list'},cookie+'x')).status,401)
   assert.equal((await request({action:'state',paused:true},cookie,'https://example.org')).status,403)
   assert.equal((await request({action:'list'},cookie)).body.records[0].ip,'192.0.*.*')
+  assert.equal((await request({action:'list',country:'ZZ'},cookie)).body.countries[0].name,'未知')
   assert.equal((await request({action:'list',reveal:true},cookie)).body.records[0].ip,socket.remoteAddress)
   const shot={file:'native-connect',folder:'ui'}
   assert.equal((await request({action:'state',paused:true},cookie)).body.paused,true)

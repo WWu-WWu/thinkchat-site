@@ -103,12 +103,16 @@ body:has(#gate:not([hidden])) { background: radial-gradient(ellipse at 50% 42%, 
 .summary dl div + div { border-left: 1px solid var(--line); padding-left: clamp(16px, 3vw, 50px) }
 dt { color: #c1cee5; font-size: 14px }
 dd { margin-top: 6px; font-size: clamp(24px, 2.45vw, 34px); font-weight: 550; line-height: 1.25; overflow-wrap: anywhere }
-.summary p { font-size: 13px }
+.summary p, .country-note { font-size: 13px }
 .records { margin-top: 32px }
-.records-head { justify-content: space-between; gap: 12px; margin-bottom: 12px }
+.records-head { justify-content: space-between; gap: 12px }
+.country-note { margin: 2px 0 14px }
 #reveal { color: var(--accent); margin-right: -8px }
 #reveal[aria-pressed=true] { color: var(--warm) }
-#filters { display: grid; grid-template-columns: minmax(190px, 2.5fr) 1fr 1.3fr 88px auto; gap: 12px; margin-bottom: 20px }
+#filters {
+  display: grid; gap: 12px; margin-bottom: 20px;
+  grid-template-columns: minmax(156px, 2fr) minmax(154px, 1.5fr) minmax(116px, 1fr) minmax(144px, 1.3fr) 88px auto;
+}
 .search { position: relative }
 .search svg { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--muted) }
 .search input { padding-left: 41px }
@@ -116,12 +120,14 @@ dd { margin-top: 6px; font-size: clamp(24px, 2.45vw, 34px); font-weight: 550; li
 table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 14px; text-align: left }
 th, td { padding: 14px 12px; overflow-wrap: anywhere }
 th { color: var(--muted); font-weight: 500; font-size: 13px; background: #111d348f }
-th:first-child { width: 156px }
-th:nth-child(2) { width: 18% }
-th:nth-child(3) { width: 120px }
-th:nth-child(4) { width: 17% }
-th:nth-child(5) { width: 12% }
+th:first-child { width: 148px }
+th:nth-child(2) { width: 17% }
+th:nth-child(3) { width: 14% }
+th:nth-child(4) { width: 110px }
+th:nth-child(5) { width: 15% }
+th:nth-child(6) { width: 11% }
 td { color: #dfe9fb; border-top: 1px solid var(--line) }
+td:nth-child(3) { text-wrap: balance }
 td:last-child { color: var(--muted) }
 .stamp { white-space: nowrap }
 .address { font-family: "Cascadia Mono", Consolas, monospace }
@@ -139,16 +145,20 @@ dialog::backdrop { background: #010719bb; backdrop-filter: blur(5px) }
 dialog p { margin: 14px 0 24px; line-height: 1.85; color: #c7d5ed }
 .dialog-controls { justify-content: flex-end; gap: 12px }
 
+@media (max-width: 1000px) {
+  th, td { padding-inline: 8px }
+  th:nth-child(2) { width: 144px }
+  th:nth-child(4) { width: 92px }
+}
 @media (max-width: 900px) {
   .wrap { width: calc(100% - 48px) }
   .summary { padding: 22px }
   .site-bar { padding-block: 28px 22px; gap: 14px }
   .site-controls { gap: 8px }
-  #filters { grid-template-columns: minmax(160px, 2fr) 1fr minmax(138px, 1.2fr) auto auto; gap: 8px }
-  th, td { padding-inline: 8px }
-  th:first-child { width: 136px }
-  th:nth-child(3) { width: 102px }
-  th:nth-child(5) { width: 11% }
+  #filters { grid-template-columns: minmax(150px, 1.5fr) minmax(136px, 1.3fr) 106px 132px auto auto; gap: 8px }
+  select { padding-inline: 8px }
+  th:first-child { width: 85px }
+  .stamp { white-space: normal }
 }
 @media (max-width: 740px) {
   .wrap { width: calc(100% - 36px) }
@@ -168,15 +178,14 @@ dialog p { margin: 14px 0 24px; line-height: 1.85; color: #c7d5ed }
   .summary dl div:nth-child(-n+2) { grid-column: span 3 }
   .summary dl div + div { padding-left: 12px }
   .summary dl div:nth-child(3) { padding-left: 0; border-left: none }
-  dt, .summary p { font-size: 12px }
+  dt, .summary p, .country-note { font-size: 12px }
   dd { font-size: clamp(19px, 4.6vw, 25px) }
   .records { margin-top: 20px }
-  #filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto }
-  .search { grid-column: span 2 }
+  #filters { grid-template-columns: 2fr 1fr 1fr }
+  .search { grid-column: 1 / -1 }
+  #kind { grid-column: span 2 }
   .search input, select { font-size: 16px }
-  #filters button[type=submit] { grid-column: 3; grid-row: 1 }
   #filters button { padding-inline: 16px }
-  select { padding-inline: 8px }
   table, tbody, tr { display: block }
   thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
   tbody tr { padding: 13px 0 }

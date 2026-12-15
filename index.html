@@ -8,8 +8,11 @@
   <meta property="og:title" content="ThinkChat · 把聊天记录变成记忆星图">
   <meta property="og:description" content="从一句原话，到一段共同的回忆。体验聊天访谈、聊天图表和 3D 星图。">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thinkchat.site/">
   <meta property="og:image" content="https://thinkchat.site/assets/film-cover.jpg">
+  <meta property="og:image:alt" content="ThinkChat，重新读懂那些你曾经说过的话。">
   <title>ThinkChat · 把聊天记录变成记忆星图</title>
+  <link rel="canonical" href="https://thinkchat.site/">
   <link rel="icon" href="assets/thinkchat.png">
   <link rel="preload" href="assets/night.webp" as="image">
   <link rel="stylesheet" href="style.css">
@@ -36,7 +39,7 @@
         <a href="#faq">常见问题</a>
       </nav>
       <div class="mast-actions">
-        <button class="get" data-versions><svg class="ico"><use href="#download"/></svg>下载中心</button>
+        <button class="get" data-versions aria-haspopup="dialog"><svg class="ico"><use href="#windows"/></svg><span>版本信息</span></button>
         <button id="nav-toggle" aria-label="展开导航" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button>
       </div>
     </div>
@@ -82,9 +85,10 @@
         <a class="down" href="#features" aria-label="向下浏览功能体验"><svg class="ico" viewBox="0 0 24 24"><path d="m5 8 7 7 7-7"/></svg></a>
         <div class="story-controls">
           <button class="prev" aria-label="上一段回忆"><svg class="ico"><use href="#arrow"/></svg></button>
-          <span aria-live="polite"><b id="current">01</b><i></i>03</span>
+          <span aria-hidden="true"><b id="current">01</b><i></i>03</span>
           <button class="next" aria-label="下一段回忆"><svg class="ico"><use href="#arrow"/></svg></button>
         </div>
+        <span class="sr-only" role="status" id="memory-text"></span>
       </div>
     </section>
 <section class="feature-section" id="features" aria-labelledby="feature-title">
@@ -183,12 +187,12 @@
     </div>
   </footer>
   <dialog id="versions" aria-labelledby="version-title">
-    <form method="dialog"><button class="close" aria-label="关闭下载中心"><svg class="ico"><use href="#cross"/></svg></button></form>
-    <h2 id="version-title">下载 ThinkChat</h2>
-    <p>1.01 版正在内测，暂未开放公开下载。</p>
+    <form method="dialog"><button class="close" aria-label="关闭版本信息"><svg class="ico"><use href="#cross"/></svg></button></form>
+    <h2 id="version-title">ThinkChat 桌面版</h2>
+    <p id="release-state">1.01 版正在内测，暂未开放公开下载。</p>
     <div class="versions-list">
-      <div><svg class="ico"><use href="#windows"/></svg><div><h3>Windows x64</h3><p>适用于 Intel 和 AMD 的 x64 处理器</p></div></div>
-      <div><svg class="ico"><use href="#cpu"/></svg><div><h3>Windows 11 ARM64 兼容版</h3><p>需要 x64 模拟和 .NET Framework 4.8.1，尚未完成 ARM 实机验证。</p></div></div>
+      <div><svg class="ico"><use href="#windows"/></svg><div id="x64"><h3>Windows x64</h3><p>适用于 Intel 和 AMD 的 x64 处理器</p></div></div>
+      <div><svg class="ico"><use href="#cpu"/></svg><div id="arm64"><h3>Windows 11 ARM64 兼容版</h3><p>需要 x64 模拟和 .NET Framework 4.8.1，尚未完成 ARM 实机验证。</p></div></div>
     </div>
     <button class="primary" data-film>先看一分钟短片</button>
   </dialog>

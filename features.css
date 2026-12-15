@@ -6,7 +6,6 @@
   color: #f6f8ff;
   background: #040918;
   padding-block: clamp(68px, 9vw, 128px);
-  scroll-margin-top: 62px;
 }
 .feature-section *, .feature-section *::before, .feature-section *::after { box-sizing: border-box; }
 .feature-section [hidden] { display: none; }

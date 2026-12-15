@@ -10,8 +10,12 @@ function toggleMenu(open) {
   menu.setAttribute('aria-expanded', String(open))
   menu.setAttribute('aria-label', open ? '收起导航' : '展开导航')
   mast.classList.toggle('menu', open)
+  if (open) (one('#navigation [aria-current]') ?? links[0]).focus()
 }
 menu.addEventListener('click', () => toggleMenu(!mast.classList.contains('menu')))
+mast.addEventListener('focusout', event => {
+  if (!mast.contains(event.relatedTarget)) toggleMenu(false)
+})
 document.addEventListener('click', event => {
   if (!menu.contains(event.target)) toggleMenu(false)
 })
@@ -44,6 +48,11 @@ function recall(index) {
   memory = (index + stars.length) % stars.length
   stars.forEach((star, i) => star.setAttribute('aria-pressed', String(i === memory)))
   one('#current').textContent = String(memory + 1).padStart(2, '0')
+  const selected = stars[memory]
+  one('#memory-text').textContent = [
+    '第' + (memory + 1) + '段回忆', selected.getAttribute('aria-label'),
+    selected.querySelector('.note span').textContent
+  ].join('。')
   one('.story-controls').style.setProperty('--progress', (memory + 1) / stars.length * 100 + '%')
 }
 stars.forEach((star, index) => {
@@ -103,6 +112,19 @@ sound.addEventListener('click', async () => {
 const movie = one('#film')
 const versions = one('#versions')
 const player = movie.querySelector('video')
+// Add only approved, public GitHub Release assets. Never link draft installers.
+const releaseFiles = { x64: null, arm64: null }
+for (const [arch, file] of Object.entries(releaseFiles)) {
+  if (!file) continue
+  const link = document.createElement('a')
+  link.href = 'https://github.com/WWu-WWu/thinkchat-site/releases/download/' +
+    encodeURIComponent(file.tag) + '/' + encodeURIComponent(file.name)
+  link.textContent = '下载 ' + arch.toUpperCase() + ' 安装包'
+  one('#' + arch).append(link)
+  one('.get span').textContent = '下载中心'
+  one('.get use').setAttribute('href', '#download')
+  one('#release-state').textContent = '请选择适合你电脑的版本。标有下载链接的版本已开放。'
+}
 all('[data-versions]').forEach(button => button.addEventListener('click', () => versions.showModal()))
 all('[data-film]').forEach(button => button.addEventListener('click', () => {
   if (versions.open) versions.close()

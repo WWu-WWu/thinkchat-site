@@ -3,7 +3,7 @@ const all = selector => Array.from(document.querySelectorAll(selector))
 const mast = one('.mast')
 const hero = one('.hero')
 const menu = one('#nav-toggle')
-const links = all('#navigation a')
+const links = all('#navigation a[href^="#"]')
 const sections = links.map(link => one(link.hash))
 
 function toggleMenu(open) {
@@ -68,6 +68,7 @@ one('.prev').addEventListener('click', () => recall(memory - 1))
 one('.next').addEventListener('click', () => recall(memory + 1))
 
 const versions = one('#versions')
+if (location.hash === '#download') versions.showModal()
 // Add only approved, public GitHub Release assets. Never link draft installers.
 const releaseFiles = { x64: null, arm64: null }
 for (const [arch, file] of Object.entries(releaseFiles)) {

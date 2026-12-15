@@ -1,0 +1,14 @@
+{
+  "name": "thinkchat-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node local.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "@vercel/functions": "4.0.1"
+  }
+}

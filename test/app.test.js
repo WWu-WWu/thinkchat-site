@@ -1,0 +1,88 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {randomBytes,createHash} from 'node:crypto'
+import fs from 'node:fs'
+import {visit,seal,unseal,selectVisits} from '../lib/visits.js'
+
+process.env.TC_LOCAL='1'
+delete process.env.VERCEL
+const secret=randomBytes(32).toString('hex')
+process.env.PANEL_KEY_HASH=createHash('sha256').update(secret).digest('hex')
+const admin=(await import('../api/admin.js')).default
+const site=(await import('../api/site.js')).default
+const socket={remoteAddress:'192.0.2.7'}
+const browser={'sec-fetch-mode':'navigate','sec-fetch-dest':'document','user-agent':'Mozilla/5.0 Chrome/102.0'}
+function response() {
+  return {headers:{},setHeader(name,value){this.headers[name]=value},end(data){this.body=data}}
+}
+async function request(body,cookie,origin='http://localhost'){
+  const res=response()
+  await admin({socket,method:'POST',body,headers:{host:'localhost',origin,cookie,'content-type':'application/json','x-thinkchat':'panel'}},res)
+  return {status:res.statusCode,body:JSON.parse(res.body),cookie:res.headers['Set-Cookie']?.split(';')[0]}
+}
+async function view(doc,extra={}){
+  const res=response()
+  await site({socket,headers:browser,query:{doc,...extra},method:'GET'},res)
+  return res
+}
+test('navigation heuristics avoid treating every client as human',()=>{
+  const record=visit({socket,headers:browser},'/')
+  assert.equal(record.kind,'human')
+  assert.equal(visit({socket,headers:{...browser,'user-agent':'Googlebot/45.0'}},'/demo').kind,'bot')
+  assert.equal(visit({socket,headers:{}},'/privacy').kind,'unknown')
+  assert.equal(visit({socket,headers:{'user-agent':'Chrome/101.0'}},'/panel').kind,'unknown')
+  assert.equal(visit({socket,headers:{'x-forwarded-for':'127.0.0.1'}},'/').ip,socket.remoteAddress)
+  const encrypted=seal(record,secret)
+  assert.ok(!encrypted.includes(socket.remoteAddress))
+  assert.notEqual(encrypted,seal(record,secret))
+  assert.deepEqual(unseal(encrypted,secret),record)
+  assert.throws(()=>unseal(encrypted.slice(4),secret))
+})
+test('retention, filter, masks and pages',()=>{
+  const data=Array.from({length:32},()=>visit({socket,headers:browser},'/demo'))
+  data.push({...data[0],ip:'2001:db8::1',path:'/'})
+  data.push({...data[0],at:new Date(0).toISOString()})
+  const r=selectVisits(data,{page:2,kind:'human',path:'/demo'})
+  assert.equal(r.stats.all,33)
+  assert.equal(r.stats.unique,2)
+  assert.equal(r.total,32)
+  assert.equal(r.records.length,2)
+  assert.equal(r.records[0].ip,'192.0.*.*')
+  assert.equal(selectVisits(data,{ip:'2001'}).records[0].ip,'2001:db8:…')
+})
+test('local admin, privacy and maintenance controls',async()=>{
+  assert.equal((await view('home')).statusCode,200)
+  assert.equal((await request({action:'list',reveal:true})).status,401)
+  assert.equal((await request({action:'state',paused:true})).status,401)
+  assert.equal((await request({action:'login',key:'test'})).status,401)
+  const {cookie}=await request({action:'login',key:secret})
+  assert.ok(cookie)
+  assert.equal((await request({action:'list'},cookie+'x')).status,401)
+  assert.equal((await request({action:'state',paused:true},cookie,'https://example.org')).status,403)
+  assert.equal((await request({action:'list'},cookie)).body.records[0].ip,'192.0.*.*')
+  assert.equal((await request({action:'list',reveal:true},cookie)).body.records[0].ip,socket.remoteAddress)
+  const shot={file:'native-connect',folder:'ui'}
+  assert.equal((await request({action:'state',paused:true},cookie)).body.paused,true)
+  for(const page of ['home','privacy','demo'])assert.equal((await view(page)).statusCode,503)
+  assert.equal((await view('image',shot)).statusCode,503)
+  assert.equal((await view('panel')).statusCode,200)
+  assert.equal((await request({action:'state',paused:false},cookie)).body.paused,false)
+  assert.equal((await view('demo')).statusCode,200)
+  assert.equal((await view('image',shot)).statusCode,200)
+  assert.equal((await view('image',{folder:'ui',file:'../index'})).statusCode,404)
+  const logout=await request({action:'logout'},cookie)
+  assert.equal((await request({action:'list'},logout.cookie)).status,401)
+})
+test('all slides are local images and the site is silent',async()=>{
+  const chapters=JSON.parse(fs.readFileSync('guide.json','utf8'))
+  for(const topic of chapters.flatMap(g=>g.topics)){
+    assert.equal(topic.steps.length,3)
+    for(const image of topic.images){
+      assert.match(image.name,/^[a-z0-9-]+$/)
+      const data=fs.readFileSync('assets/ui/'+image.name+'.webp')
+      assert.equal(data.toString('ascii',8,12),'WEBP')
+    }
+  }
+  for(const file of fs.readdirSync('assets',{recursive:true}))assert.doesNotMatch(file,/\.(mp4|wav|vtt|mov|mp3|exe|msi)$/i)
+  for(const doc of ['home','demo'])assert.doesNotMatch((await view(doc)).body,/<(audio|video)|__GUIDE__|\.mp4|\.vtt/i)
+})

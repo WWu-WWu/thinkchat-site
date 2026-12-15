@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>实机使用教程 · ThinkChat</title>
+  <meta name="description" content="用 ThinkChat 实机截图学会导入聊天、提问、读图、写小说和浏览星图。可以逐张放大，也可以自动播放。">
+  <meta name="theme-color" content="#080e1b">
+  <link rel="canonical" href="https://thinkchat.site/demo">
+  <link rel="icon" href="/assets/thinkchat.png">
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/demo.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-2-3 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-5 0m-1 4-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 5 0"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="/"><img alt="" width="36" height="36" src="/assets/thinkchat.png">ThinkChat</a>
+    <span class="brand-title">使用教程</span>
+    <nav><a href="/">首页</a><a href="/#download" class="get">下载中心 <svg><use href="#next"/></svg></a></nav>
+  </header>
+  <div class="layout">
+    <aside>
+      <button id="menu" aria-expanded="false" aria-controls="contents">教程目录 <svg><use href="#right"/></svg></button>
+      <div id="contents">
+        <label class="search"><svg><use href="#search"/></svg><input autocomplete="off" type="search" id="query" placeholder="搜索功能或操作" aria-label="搜索教程"></label>
+        <div id="total"></div>
+        <nav id="chapters" aria-label="教程章节"></nav>
+      </div>
+    </aside>
+    <main>
+      <div class="heading">
+        <div>
+          <div id="crumb"></div>
+          <h1 id="title">实机使用教程</h1>
+        </div>
+        <button id="copy" aria-label="复制本节链接"><svg><use href="#link"/></svg><span>复制链接</span></button>
+      </div>
+      <div class="lesson">
+        <section aria-label="实机截图">
+          <button id="preview" aria-label="点击放大实机截图"><img alt="" id="photo" width="1536" height="960"></button>
+          <div class="controls">
+            <button id="previous" aria-label="上一张"><svg class="back"><use href="#right"/></svg></button>
+            <span id="counter"></span>
+            <button id="forward" aria-label="下一张"><svg><use href="#right"/></svg></button>
+            <button id="play" aria-pressed="false">自动播放</button>
+            <button id="expand"><svg><use href="#zoom"/></svg>放大</button>
+          </div>
+          <div id="strip" aria-label="本节图片"></div>
+          <p id="caption" aria-live="polite"></p>
+        </section>
+        <article>
+          <h2>操作步骤</h2>
+          <ol id="steps"></ol>
+          <div class="tip"><h3>小提示</h3><p id="tip"></p></div>
+        </article>
+      </div>
+      <div class="pager">
+        <a id="prev-topic"><svg class="back"><use href="#next"/></svg>上一节</a>
+        <a id="next-topic"><span></span><svg><use href="#next"/></svg></a>
+      </div>
+      <footer>截图来自 Windows 版及开发版。人物和聊天均为虚构，部分分析结果为预设示例。不同版本的按钮和布局可能略有差异。<a href="/privacy#sources">图片署名</a> · <a href="/privacy">网站隐私</a></footer>
+      <noscript>请启用 JavaScript 浏览实机截图和分步教程。</noscript>
+    </main>
+  </div>
+  <dialog id="viewer" aria-label="放大截图">
+    <div class="viewer-tools">
+      <button id="zoom-mode">原始大小</button>
+      <button id="exit"><svg><use href="#close"/></svg>关闭</button>
+    </div>
+    <div id="pan"><img id="large" alt=""></div>
+  </dialog>
+  <script type="application/json" id="lessons">__GUIDE__</script>
+</body>
+</html>

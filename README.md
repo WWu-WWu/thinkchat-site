@@ -1,19 +1,29 @@
-# ThinkChat
+# ThinkChat 官网
 
-ThinkChat 官网，包含产品介绍、交互示例和桌面版下载入口。
+[首页](https://thinkchat.site/) · [实机教程](https://thinkchat.site/demo) · [网站隐私与图片署名](https://thinkchat.site/privacy)
 
-## 本地预览
+## 本地开发
 
-在本目录运行 `python -m http.server 4173 --bind 127.0.0.1`，打开[本地预览](http://127.0.0.1:4173/)。网站使用原生 HTML、CSS、JavaScript，无需构建或环境变量。
+使用 Node.js 22 或 24。安装依赖后启动仅监听本机的开发服务。
 
-## 发布
+```sh
+npm ci
+npm test
+npm run dev
+```
 
-Vercel 从 GitHub 的 `main` 分支自动部署。主域名为 [thinkchat.site](https://thinkchat.site/)，`www` 跳转到主域名。可用 [Vercel 地址](https://thinkchat-site.vercel.app/) 单独检查部署。
+打开 http://127.0.0.1:4173/ 。本地服务只用内存保存测试数据，重启即清空。要在本机验收管理页，可为开发进程设置临时的 TC_TEST_LOGIN。不要在本机开发或测试中复用生产密钥。
 
-安装包在独立的 [GitHub Releases](https://github.com/WWu-WWu/thinkchat-site/releases) 中发布。初始状态只展示版本信息。公开发行时，把已发布的安装包标签和文件名填入 `site.js` 的 `releaseFiles`。每个架构的值为 `{ tag: '标签', name: '资产文件名' }`，未发布的架构保留 `null`。同步核对系统要求、版本、文件大小及 SHA-256。在无登录的浏览器里验证下载链路后再对外宣布。
+## 发布与暂停
 
-## 内容
+GitHub main 分支触发 Vercel 自动构建。Cloudflare 管理 DNS。网站使用 Node 函数，静态输出只列入样式、脚本和品牌资源。页面和演示图每次请求检查同一个暂停状态。暂停会返回 503，管理入口保留。这个开关不删除已有下载、浏览器副本、Git 历史或其他独立部署。
 
-示例人物与聊天记录均为虚构。
+管理页使用随机密钥登录。生产环境需要设置敏感变量 PANEL_KEY_HASH（高熵管理密钥的 SHA-256 十六进制摘要）和 PANEL_DATA_KEY（独立的 32 字节随机密钥的十六进制），并连接私有 Vercel Blob 存储。轮换登录密钥后重新部署，旧会话将失效。轮换数据密钥前需处理按旧密钥加密的索引。
 
-此仓库仅包含官网内容。请勿提交应用源码、测试安装包、用户聊天记录或密钥。
+访问记录限成功写入的页面 GET 请求，不含静态资源和管理 API。服务端根据请求头推测访问类型，浏览器导航不等于真人身份认证。记录采用 AES-256-GCM 加密，每次写入设置 7 天的过期时间。留意 Vercel 的存储读写配额，写入或读取失败会影响统计。无法检查暂停状态时，公开页面默认暂停。
+
+## 内容维护
+
+实机截图使用示例故事与虚构资料。不同版本的界面可能略有差异。教程放在 guide.json，按章节与小节排序，每节配图引用 assets/ui 下的 WebP 文件。首页使用原始截图制作的无声动图。图片署名详见 privacy.html。
+
+公开发行时，将已批准的 GitHub Release 标签和资产文件名填入 site.js 的 releaseFiles。每个架构的值为 { tag, name }，尚未发布的保留 null。同步核对版本状态、系统要求、文件大小和 SHA-256。不要提交桌面应用源代码、测试安装包、未完成的宣传材料、真实聊天记录或任何密钥。

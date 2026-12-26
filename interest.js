@@ -53,3 +53,33 @@
   addEventListener('pagehide', finish)
   document.addEventListener('visibilitychange', onVisibility)
 })()
+
+// Check the same public gate as a new visit. HEAD skips visit logging.
+;(() => {
+  if (typeof window === 'undefined') return
+  let checking = false
+  async function checkAvailability() {
+    if (document.hidden || checking || !navigator.onLine) return
+    checking = true
+    try {
+      const response = await fetch('/', {
+        method: 'HEAD', cache: 'no-store', mode: 'same-origin',
+        signal: AbortSignal.timeout(9000),
+      })
+      if (response.status === 503) {
+        document.documentElement.hidden = true
+        location.reload()
+      }
+    } catch {
+      // A failed network request alone doesn't establish a pause.
+    } finally {
+      checking = false
+    }
+  }
+  document.addEventListener('visibilitychange', checkAvailability)
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) void checkAvailability()
+  })
+  setInterval(checkAvailability, 25000)
+})()
+

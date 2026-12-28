@@ -1,4 +1,5 @@
-import { cookie, correct, excessive, valid, local } from '../lib/auth.js'
+import { cookie, configured, excessive, valid, local } from '../lib/auth.js'
+import { verifyAccount } from '../lib/account.js'
 import { address, selectVisits } from '../lib/visits.js'
 import { offlineCountry } from '../lib/lookup.js'
 import { getVisits,isPaused,setPause } from '../lib/storage.js'
@@ -18,7 +19,7 @@ export default async function admin(req,res) {
   const h=req.headers
   if(h.origin!==(local?'http://':'https://')+h.host || h['x-thinkchat']!=='panel'
     || !/^application\/json(?:;|$)/i.test(h['content-type']||''))return deny(403,'请在本站管理页操作。')
-  if(!/^[a-f0-9]{64}$/.test(process.env.PANEL_KEY_HASH||''))return deny(503,'管理功能尚未配置。')
+  if(!configured())return deny(503,'管理功能尚未配置。')
   if(Number(h['content-length'])>2048)return deny(413,'请求过长。')
   let data
   try {
@@ -32,7 +33,7 @@ export default async function admin(req,res) {
     }
     if(data.action==='login') {
       if(excessive(address(req)))return deny(429,'尝试次数过多，请稍后再试。')
-      if(!correct(data.key))return deny(401,'管理密钥不正确。')
+      if(!await verifyAccount(data,process.env))return deny(401,'用户名或密码不正确。')
       res.setHeader('Set-Cookie',cookie(true))
       return ok()
     }

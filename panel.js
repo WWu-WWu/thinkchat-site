@@ -68,6 +68,14 @@ function clearSensitive(){
   for(const r of snapshot.records)r.ip=r.masked
   snapshot.reveal=false
 }
+function revealPassword(show) {
+  el('password').type = show ? 'text' : 'password'
+  el('reveal-password').setAttribute('aria-pressed', String(show))
+}
+el('reveal-password').onclick = () => revealPassword(el('password').type === 'password')
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) revealPassword(false)
+})
 function loginScreen(message=''){
   el('dialog').close()
   clearSensitive()
@@ -80,7 +88,9 @@ function loginScreen(message=''){
   expanded.clear()
   el('panel').hidden=el('logout').hidden=el('initial').hidden=el('jump').hidden=true
   el('gate').hidden=false
-  el('login').reset()
+  revealPassword(false)
+  el('password').value=''
+  if(!message)el('username').value=''
   el('filters').reset()
   el('public').checked=false
   el('country').length=1
@@ -104,7 +114,7 @@ async function run(task,job){
   }finally{
     busy=false
     controls()
-    if(!el('gate').hidden)el('key').focus({preventScroll:true})
+    if(!el('gate').hidden)el(el('username').value?'password':'username').focus({preventScroll:true})
   }
 }
 async function load({ip=snapshot?.ip||'',reveal=snapshot?.reveal||false}={}){
@@ -295,9 +305,13 @@ function reset(){
 }
 el('login').onsubmit=e=>{
   e.preventDefault()
-  const key=el('key').value
-  el('key').value=''
-  run('login',async()=>{await send({action:'login',key});await load()})
+  const username=el('username').value, password=el('password').value
+  revealPassword(false)
+  run('login',async()=>{
+    await send({action:'login',username,password})
+    el('login').reset()
+    await load()
+  })
 }
 el('logout').onclick=()=>run('logout',async()=>{
   loginScreen()

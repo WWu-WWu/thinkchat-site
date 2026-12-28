@@ -1,10 +1,13 @@
 import http from 'node:http'
 import fs from 'node:fs'
-import {randomBytes,createHash} from 'node:crypto'
+import {randomBytes} from 'node:crypto'
+import {hashPassword} from './lib/account.js'
 if(process.env.VERCEL)throw Error('Local use only')
 process.env.TC_LOCAL='1'
-const key=process.env.TC_TEST_LOGIN || randomBytes(24).toString('hex')
-process.env.PANEL_KEY_HASH=createHash('sha256').update(key).digest('hex')
+process.env.PANEL_USERNAME=process.env.TC_TEST_USER || 'admin'
+process.env.PANEL_PASSWORD_HASH=await hashPassword(process.env.TC_TEST_LOGIN || randomBytes(24).toString('hex'))
+process.env.PANEL_SESSION_SECRET=randomBytes(32).toString('hex')
+process.env.PANEL_DATA_KEY=randomBytes(32).toString('hex')
 await import('./build.mjs')
 const site=(await import('./api/site.js')).default
 const admin=(await import('./api/admin.js')).default

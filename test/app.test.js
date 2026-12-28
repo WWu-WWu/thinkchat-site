@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {randomBytes,createHash} from 'node:crypto'
+import {randomBytes} from 'node:crypto'
+import {hashPassword} from '../lib/account.js'
 import fs from 'node:fs'
 import {visit,seal,unseal,selectVisits} from '../lib/visits.js'
 import {offlineCountry} from '../lib/lookup.js'
@@ -8,7 +9,11 @@ import {offlineCountry} from '../lib/lookup.js'
 process.env.TC_LOCAL='1'
 delete process.env.VERCEL
 const secret=randomBytes(32).toString('hex')
-process.env.PANEL_KEY_HASH=createHash('sha256').update(secret).digest('hex')
+const username='TestOwner'
+process.env.PANEL_USERNAME=username
+process.env.PANEL_PASSWORD_HASH=await hashPassword(secret)
+process.env.PANEL_SESSION_SECRET=randomBytes(32).toString('hex')
+process.env.PANEL_DATA_KEY=randomBytes(32).toString('hex')
 const admin=(await import('../api/admin.js')).default
 const site=(await import('../api/site.js')).default
 const socket={remoteAddress:'192.0.2.7'}
@@ -90,8 +95,16 @@ test('local admin, privacy and maintenance controls',async()=>{
   assert.equal((await view('home')).statusCode,200)
   assert.equal((await request({action:'list',reveal:true})).status,401)
   assert.equal((await request({action:'state',paused:true})).status,401)
-  assert.equal((await request({action:'login',key:'test'})).status,401)
-  const {cookie}=await request({action:'login',key:secret})
+  for(const payload of [{key:secret},{password:secret},{username:username.toLowerCase(),password:secret},{username,password:secret+' '}]){
+    const denied=await request({action:'login',...payload})
+    assert.equal(denied.status,401)
+    assert.equal(denied.cookie,undefined)
+    assert.equal(denied.body.error,'用户名或密码不正确。')
+  }
+  const {cookie}=await request({action:'login',username,password:secret})
+  process.env.PANEL_USERNAME='rotated'
+  assert.equal((await request({action:'snapshot'},cookie)).status,401)
+  process.env.PANEL_USERNAME=username
   assert.ok(cookie)
   assert.equal((await request({action:'list'},cookie+'x')).status,401)
   assert.equal((await request({action:'state',paused:true},cookie,'https://example.org')).status,403)

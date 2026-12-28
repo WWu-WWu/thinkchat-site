@@ -77,9 +77,24 @@ body:has(#gate:not([hidden])) { background: radial-gradient(ellipse at 50% 42%, 
 }
 .sky { position: absolute; width: 100%; inset: 8px 0 auto; color: var(--accent) }
 #login h1 { font-size: 25px; margin-bottom: 8px }
-#login label { display: block; margin: 28px 0 8px; font-size: 14px }
+#login label { display: block; margin: 18px 0 7px; font-size: 14px }
 #login input { background: #071125; font-size: 16px; min-height: 48px }
-#login button { width: 100%; min-height: 46px; margin-top: 18px; font-size: 15px }
+#login button.primary { width: 100%; min-height: 46px; margin-top: 22px; font-size: 15px }
+#login button.primary:disabled { cursor: wait }
+#login .password-wrap { position: relative }
+#login #password { padding-right: 48px }
+#password::-ms-reveal { display: none }
+#reveal-password {
+  position: absolute; inset: 3px 3px 3px auto; width: 42px; padding: 0; border: 0;
+  color: var(--muted); background: transparent;
+}
+#reveal-password:is(:hover,:focus-visible,[aria-pressed=true]) { color: var(--accent) }
+#reveal-password[aria-pressed=false] .eye-slash { display: none }
+@media (max-height: 700px) {
+  #gate { padding: 16px 0 }
+  #gate #login { padding-block: 58px 24px }
+  #login .sky { top: -27px }
+}
 
 #panel { padding-bottom: 54px }
 .site-bar { justify-content: space-between; gap: 20px; padding-block: 30px 23px }

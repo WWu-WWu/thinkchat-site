@@ -34,7 +34,7 @@
     <div id="initial" role="status">正在检查登录状态…</div>
     <noscript>请启用 JavaScript 后重新打开管理页。</noscript>
     <section id="gate" aria-labelledby="gate-title" hidden>
-      <form id="login" autocomplete="off" method="post">
+      <form id="login" method="post">
         <svg class="sky" aria-hidden="true" viewBox="0 0 400 96" fill="none">
           <path d="M-3 77Q73 33 145 60T271 37T404 12" stroke="currentColor" opacity=".56"/>
           <path d="M-3 86Q66 36 160 75T300 43T404 29" stroke="currentColor" opacity=".18"/>
@@ -48,8 +48,21 @@
         </svg>
         <h1 id="gate-title">管理员登录</h1>
         <p>管理 thinkchat.site 的访问与发布状态</p>
-        <label for="key">管理密钥</label>
-        <input id="key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
+        <label for="username">用户名</label>
+        <input id="username" name="username" type="text" required maxlength="64" autocomplete="username"
+               autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+        <label for="password">密码</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <button id="reveal-password" type="button" aria-label="显示密码" aria-controls="password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path class="eye-slash" d="M3 3 21 21"/>
+            </svg>
+          </button>
+        </div>
         <button class="primary" type="submit">登录</button>
         <p id="login-error" role="alert"></p>
       </form>

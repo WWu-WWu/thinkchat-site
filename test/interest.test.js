@@ -7,7 +7,7 @@ import guide from '../guide.json' with {type:'json'}
 
 delete process.env.VERCEL
 process.env.TC_LOCAL = '1'
-process.env.PANEL_KEY_HASH = randomBytes(32).toString('hex')
+process.env.PANEL_DATA_KEY = randomBytes(32).toString('hex')
 const {makeTicket, verifyTicket} = await import('../lib/interest.js')
 const {default:interest} = await import('../api/interest.js')
 const {getVisits} = await import('../lib/storage.js')
